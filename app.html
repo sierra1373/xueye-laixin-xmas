@@ -4499,6 +4499,8 @@ function makeWishAudio(options={}){
  let inPass=false,turnCueSent=false,letterPending=false,customLetter=false,nextScoreAt=0;
  let media,mediaSlot='',mediaSource='',mediaPlay,mediaAttempted=false,unlocked=false;
  const tracks={scene:null,letter:null},failed={scene:false,letter:false};
+ const touchDevice=Boolean(globalThis.matchMedia?.('(pointer: coarse)')?.matches||(globalThis.navigator?.maxTouchPoints>0&&globalThis.innerWidth<700));
+ const touchSceneTrack=touchDevice&&typeof wishAudioMedia.music==='string'?{name:'雪夜背景音乐',src:'data:audio/mpeg;base64,'+wishAudioMedia.music}:null;
  const history=new WeakMap(),musicLevel=.45;
  function glide(param,value,duration){
   if(!param||history.has(param)&&(history.get(param)===value||value!==0&&Math.abs(history.get(param)-value)<.004))return;
@@ -4608,7 +4610,7 @@ function makeWishAudio(options={}){
   if(disposed)return;
   for(const slot of ['scene','letter']){
    const track=value?.[slot],src=typeof track?.src==='string'&&/^data:audio\/(?:mpeg|mp3|mp4|m4a|x-m4a|aac|wav|wave|x-wav);base64,/i.test(track.src)?track.src:'';
-   const previous=tracks[slot],selected=src?{name:typeof track.name==='string'?track.name:'',src}:null;
+   const previous=tracks[slot],selected=src?{name:typeof track.name==='string'?track.name:'',src}:(slot==='scene'?touchSceneTrack:null);
    tracks[slot]=selected;
    if(previous?.src===selected?.src)continue;
    failed[slot]=false;
